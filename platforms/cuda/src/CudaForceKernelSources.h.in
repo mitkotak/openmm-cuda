@@ -1,0 +1,15 @@
+#ifndef OPENMM_CUDA_CUDAFORCE_KERNEL_SOURCES_H_
+#define OPENMM_CUDA_CUDAFORCE_KERNEL_SOURCES_H_
+
+#include <string>
+
+namespace CUDAForcePlugin {
+
+class CudaForceKernelSources {
+public:
+    @CUDA_FILE_DECLARATIONS@
+};
+
+} // namespace CUDAForcePlugin
+
+#endif
