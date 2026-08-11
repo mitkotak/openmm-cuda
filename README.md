@@ -1,6 +1,6 @@
 # OpenMM-CUDA
 
-OpenMM plugin for loading CUDA kernel source via `CUDAForce`.
+OpenMM plugin for loading CUDA kernels via `CUDAForce`.
 
 ## Building from Source
 
