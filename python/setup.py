@@ -51,8 +51,6 @@ extension = Extension(
 
 
 class BundleBuildExt(build_ext):
-    """Copy native OpenMM-CUDAForce libraries beside the Python extension."""
-
     def run(self):
         self._bundled_libraries: list[str] = []
         super().run()
@@ -99,7 +97,7 @@ class BundleBuildExt(build_ext):
 setup(
     name="openmmcudaforce",
     version=version,
-    description="OpenMM plugin for single-module CUDAForce kernels",
+    description="OpenMM plugin for loading CUDA kernel source via CUDAForce",
     long_description=readme.read_text(encoding="utf-8") if readme.is_file() else None,
     long_description_content_type="text/markdown",
     license="MIT",

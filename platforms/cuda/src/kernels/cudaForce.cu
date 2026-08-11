@@ -25,7 +25,7 @@ void updateBoxVectors(real* __restrict__ boxVectors, real4 periodicBoxVecX,
 }
 
 extern "C" __global__
-void addForces(const real* __restrict__ forces, long long* __restrict__ forceBuffers,
+void addForces(const float* __restrict__ forces, long long* __restrict__ forceBuffers,
         const int* __restrict__ atomIndex, int numAtoms, int paddedNumAtoms) {
     for (int atom = blockIdx.x*blockDim.x+threadIdx.x; atom < numAtoms; atom += blockDim.x*gridDim.x) {
         int index = atomIndex[atom];

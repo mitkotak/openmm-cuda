@@ -7,12 +7,6 @@
 using namespace CUDAForcePlugin;
 using namespace OpenMM;
 
-CUDAForceKernel::CUDAForceKernel() :
-        gridDimX(0), gridDimY(0), gridDimZ(0),
-        blockDimX(0), blockDimY(0), blockDimZ(0),
-        sharedMemBytes(0) {
-}
-
 CUDAForceKernel::CUDAForceKernel(const std::string& name,
         int gridDimX, int gridDimY, int gridDimZ,
         int blockDimX, int blockDimY, int blockDimZ,
@@ -76,8 +70,8 @@ CUDAForce::CUDAForce(const std::string& moduleSource,
         throw OpenMMException("CUDAForce: kernels must not be empty");
     for (const CUDAForceKernel& kernel : kernels)
         validateKernel(kernel);
-    if (numParticles < 0)
-        throw OpenMMException("CUDAForce: numParticles must be nonnegative");
+    if (numParticles <= 0)
+        throw OpenMMException("CUDAForce: numParticles must be positive");
 }
 
 const std::string& CUDAForce::getModuleSource() const {

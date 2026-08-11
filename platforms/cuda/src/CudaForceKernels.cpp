@@ -33,7 +33,7 @@ void CudaCalcCUDAForceKernel::initialize(const System& system, const CUDAForce& 
         throw OpenMMException("CUDAForce CUDA backend currently supports only single or mixed precision OpenMM contexts");
 
     numParticles = system.getNumParticles();
-    if (force.getNumParticles() != 0 && force.getNumParticles() != numParticles)
+    if (force.getNumParticles() != numParticles)
         throw OpenMMException("CUDAForce: numParticles does not match the System");
     usesBoxVectors = force.usesPeriodicBoundaryConditions();
     if (numParticles <= 0)

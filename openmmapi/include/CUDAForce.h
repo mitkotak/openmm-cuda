@@ -8,13 +8,8 @@
 
 namespace CUDAForcePlugin {
 
-/**
- * One pipeline stage: symbol name plus the cuLaunchKernel geometry the user
- * wants. CUDAForce does not invent defaults for these fields.
- */
 class OPENMM_EXPORT_CUDAFORCE CUDAForceKernel {
 public:
-    CUDAForceKernel();
     CUDAForceKernel(const std::string& name,
             int gridDimX, int gridDimY, int gridDimZ,
             int blockDimX, int blockDimY, int blockDimZ,

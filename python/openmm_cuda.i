@@ -19,6 +19,7 @@ import openmm as _openmm
 #include "OpenMMDrude.h"
 #include "openmm/RPMDIntegrator.h"
 #include "openmm/RPMDMonteCarloBarostat.h"
+#include <stdexcept>
 %}
 
 %exception {
@@ -36,7 +37,6 @@ namespace CUDAForcePlugin {
 
 class CUDAForceKernel {
 public:
-    CUDAForceKernel();
     CUDAForceKernel(const std::string& name,
                     int gridDimX, int gridDimY, int gridDimZ,
                     int blockDimX, int blockDimY, int blockDimZ,
@@ -54,7 +54,48 @@ public:
 
 }
 
-%template(CUDAForceKernelVector) std::vector<CUDAForcePlugin::CUDAForceKernel>;
+%typemap(in) const std::vector<CUDAForcePlugin::CUDAForceKernel>& (
+        std::vector<CUDAForcePlugin::CUDAForceKernel> temp) {
+    if (!PySequence_Check($input) || PyUnicode_Check($input) || PyBytes_Check($input)) {
+        PyErr_SetString(PyExc_TypeError, "Expected a sequence of CUDAForceKernel");
+        SWIG_fail;
+    }
+    Py_ssize_t len = PySequence_Size($input);
+    if (len < 0)
+        SWIG_fail;
+    temp.clear();
+    temp.reserve(static_cast<size_t>(len));
+    for (Py_ssize_t i = 0; i < len; ++i) {
+        PyObject* item = PySequence_GetItem($input, i);
+        if (!item)
+            SWIG_fail;
+        void* kp = 0;
+        int res = SWIG_ConvertPtr(item, &kp, $descriptor(CUDAForcePlugin::CUDAForceKernel*), 0);
+        Py_DECREF(item);
+        if (!SWIG_IsOK(res) || !kp) {
+            PyErr_SetString(PyExc_TypeError, "Expected a sequence of CUDAForceKernel");
+            SWIG_fail;
+        }
+        temp.push_back(*reinterpret_cast<CUDAForcePlugin::CUDAForceKernel*>(kp));
+    }
+    $1 = &temp;
+}
+
+%typemap(out) const std::vector<CUDAForcePlugin::CUDAForceKernel>& {
+    $result = PyList_New(static_cast<Py_ssize_t>($1->size()));
+    if (!$result)
+        SWIG_fail;
+    for (size_t i = 0; i < $1->size(); ++i) {
+        CUDAForcePlugin::CUDAForceKernel* copy = new CUDAForcePlugin::CUDAForceKernel((*$1)[i]);
+        PyObject* obj = SWIG_NewPointerObj(copy, $descriptor(CUDAForcePlugin::CUDAForceKernel*), SWIG_POINTER_OWN);
+        if (!obj) {
+            delete copy;
+            Py_DECREF($result);
+            SWIG_fail;
+        }
+        PyList_SET_ITEM($result, static_cast<Py_ssize_t>(i), obj);
+    }
+}
 
 namespace CUDAForcePlugin {
 
@@ -111,7 +152,6 @@ def _load_bundled_platform_plugins():
         return
 
     module_dir = _Path(__file__).resolve().parent
-    search_dirs = (module_dir, module_dir.parent)
     system = _platform.system()
     if system == "Windows":
         names = ("OpenMMCUDAForceCUDA.dll",)
@@ -119,12 +159,10 @@ def _load_bundled_platform_plugins():
         names = ("libOpenMMCUDAForceCUDA.dylib",)
     else:
         names = ("libOpenMMCUDAForceCUDA.so",)
-    for directory in search_dirs:
-        for name in names:
-            path = directory / name
-            if path.is_file():
-                _openmm.Platform.loadPluginLibrary(str(path))
-                return
+    for name in names:
+        path = module_dir / name
+        if path.is_file():
+            _openmm.Platform.loadPluginLibrary(str(path))
 
 
 _load_bundled_platform_plugins()

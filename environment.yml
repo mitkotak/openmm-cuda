@@ -1,0 +1,18 @@
+name: openmm-cuda
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - setuptools
+  - wheel
+  - cmake>=3.22
+  - make
+  - cxx-compiler
+  - swig=4.4.1
+  - cuda-version=12.9
+  - cuda-cudart-dev
+  - cuda-driver-dev
+  - cuda-crt=12.9.86
+  - openmm=8.5.2
+  - numpy

@@ -17,8 +17,7 @@ extern "C" void registerKernelFactories() {
         Platform& platform = Platform::getPlatformByName("CUDA");
         platform.registerKernelFactory(CalcCUDAForceKernel::Name(), new CudaForceKernelFactory());
     }
-    catch (std::exception& ex) {
-        // The CUDA platform is not available.
+    catch (std::exception&) {
     }
 }
 
