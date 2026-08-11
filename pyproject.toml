@@ -1,7 +1,7 @@
 [project]
 name = "openmmcudaforce"
 version = "0.1.0"
-description = "OpenMM plugin for single-module CUDAForce kernels"
+description = "OpenMM plugin for loading CUDA kernels via CUDAForce"
 requires-python = ">=3.11"
 dependencies = [
     "openmm>=8.5.2",
