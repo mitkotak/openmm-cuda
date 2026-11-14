@@ -2,9 +2,6 @@
 #include "CudaForceKernels.h"
 #include "openmm/OpenMMException.h"
 #include "openmm/internal/ContextImpl.h"
-#include <exception>
-#include <string>
-
 using namespace CUDAForcePlugin;
 using namespace OpenMM;
 using namespace std;
@@ -15,9 +12,11 @@ extern "C" void registerPlatforms() {
 extern "C" void registerKernelFactories() {
     try {
         Platform& platform = Platform::getPlatformByName("CUDA");
-        platform.registerKernelFactory(CalcCUDAForceKernel::Name(), new CudaForceKernelFactory());
+        CudaForceKernelFactory* factory = new CudaForceKernelFactory();
+        platform.registerKernelFactory(CalcCUDAForceKernel::Name(), factory);
     }
-    catch (std::exception&) {
+    catch (...) {
+        // The CUDA platform is not available.
     }
 }
 

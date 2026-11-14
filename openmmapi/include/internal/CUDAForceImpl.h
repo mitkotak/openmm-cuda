@@ -19,7 +19,7 @@ public:
     }
     void updateContextState(OpenMM::ContextImpl& context, bool& forcesInvalid) override {
     }
-    double calcForcesAndEnergy(OpenMM::ContextImpl& context, bool includeForces, bool /*includeEnergy*/, int groups) override;
+    double calcForcesAndEnergy(OpenMM::ContextImpl& context, bool includeForces, bool includeEnergy, int groups) override;
     std::map<std::string, double> getDefaultParameters() override;
     std::vector<std::string> getKernelNames() override;
 

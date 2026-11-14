@@ -2,84 +2,39 @@
 #include "internal/CUDAForceImpl.h"
 #include "openmm/OpenMMException.h"
 #include <string>
-#include <vector>
 
 using namespace CUDAForcePlugin;
 using namespace OpenMM;
+using namespace std;
 
-CUDAForceKernel::CUDAForceKernel(const std::string& name,
-        int gridDimX, int gridDimY, int gridDimZ,
-        int blockDimX, int blockDimY, int blockDimZ,
-        int sharedMemBytes) :
-        name(name),
-        gridDimX(gridDimX), gridDimY(gridDimY), gridDimZ(gridDimZ),
-        blockDimX(blockDimX), blockDimY(blockDimY), blockDimZ(blockDimZ),
-        sharedMemBytes(sharedMemBytes) {
+static void validateContract(const string& kernelEntryPoint, CUDAInputLayout inputLayout, int numParticles) {
+    if (kernelEntryPoint.empty())
+        throw OpenMMException("CUDAForce: kernelEntryPoint must not be empty");
+    if (numParticles < 0)
+        throw OpenMMException("CUDAForce: numParticles must be nonnegative");
+    if (inputLayout != CUDAInputLayoutPositions &&
+            inputLayout != CUDAInputLayoutPositionsBoxVectors)
+        throw OpenMMException("CUDAForce: unknown input layout");
 }
 
-const std::string& CUDAForceKernel::getName() const {
-    return name;
+CUDAForce::CUDAForce(const string& kernelLibraryPath, const string& kernelEntryPoint,
+        CUDAInputLayout inputLayout, int numParticles) :
+        kernelLibraryPath(kernelLibraryPath), kernelEntryPoint(kernelEntryPoint),
+        inputLayout(inputLayout), numParticles(numParticles), usePeriodic(false),
+        outputsForces(true), useCudaGraphs(false), useOpenMMInternalOrder(false) {
+    validateContract(kernelEntryPoint, inputLayout, numParticles);
 }
 
-int CUDAForceKernel::getGridDimX() const {
-    return gridDimX;
+const string& CUDAForce::getKernelLibraryPath() const {
+    return kernelLibraryPath;
 }
 
-int CUDAForceKernel::getGridDimY() const {
-    return gridDimY;
+const string& CUDAForce::getKernelEntryPoint() const {
+    return kernelEntryPoint;
 }
 
-int CUDAForceKernel::getGridDimZ() const {
-    return gridDimZ;
-}
-
-int CUDAForceKernel::getBlockDimX() const {
-    return blockDimX;
-}
-
-int CUDAForceKernel::getBlockDimY() const {
-    return blockDimY;
-}
-
-int CUDAForceKernel::getBlockDimZ() const {
-    return blockDimZ;
-}
-
-int CUDAForceKernel::getSharedMemBytes() const {
-    return sharedMemBytes;
-}
-
-static void validateKernel(const CUDAForceKernel& kernel) {
-    if (kernel.getName().empty())
-        throw OpenMMException("CUDAForce: kernel name must not be empty");
-    if (kernel.getGridDimX() <= 0 || kernel.getGridDimY() <= 0 || kernel.getGridDimZ() <= 0)
-        throw OpenMMException("CUDAForce: grid dimensions must be positive");
-    if (kernel.getBlockDimX() <= 0 || kernel.getBlockDimY() <= 0 || kernel.getBlockDimZ() <= 0)
-        throw OpenMMException("CUDAForce: block dimensions must be positive");
-    if (kernel.getSharedMemBytes() < 0)
-        throw OpenMMException("CUDAForce: sharedMemBytes must be nonnegative");
-}
-
-CUDAForce::CUDAForce(const std::string& moduleSource,
-        const std::vector<CUDAForceKernel>& kernels, int numParticles) :
-        moduleSource(moduleSource), kernels(kernels),
-        numParticles(numParticles), usePeriodic(false) {
-    if (moduleSource.empty())
-        throw OpenMMException("CUDAForce: moduleSource must not be empty");
-    if (kernels.empty())
-        throw OpenMMException("CUDAForce: kernels must not be empty");
-    for (const CUDAForceKernel& kernel : kernels)
-        validateKernel(kernel);
-    if (numParticles <= 0)
-        throw OpenMMException("CUDAForce: numParticles must be positive");
-}
-
-const std::string& CUDAForce::getModuleSource() const {
-    return moduleSource;
-}
-
-const std::vector<CUDAForceKernel>& CUDAForce::getKernels() const {
-    return kernels;
+CUDAInputLayout CUDAForce::getInputLayout() const {
+    return inputLayout;
 }
 
 int CUDAForce::getNumParticles() const {
@@ -96,4 +51,28 @@ void CUDAForce::setUsesPeriodicBoundaryConditions(bool periodic) {
 
 bool CUDAForce::usesPeriodicBoundaryConditions() const {
     return usePeriodic;
+}
+
+void CUDAForce::setOutputsForces(bool outputsForces) {
+    this->outputsForces = outputsForces;
+}
+
+bool CUDAForce::getOutputsForces() const {
+    return outputsForces;
+}
+
+void CUDAForce::setUseCudaGraphs(bool useCudaGraphs) {
+    this->useCudaGraphs = useCudaGraphs;
+}
+
+bool CUDAForce::getUseCudaGraphs() const {
+    return useCudaGraphs;
+}
+
+void CUDAForce::setUseOpenMMInternalOrder(bool useInternalOrder) {
+    useOpenMMInternalOrder = useInternalOrder;
+}
+
+bool CUDAForce::getUseOpenMMInternalOrder() const {
+    return useOpenMMInternalOrder;
 }

@@ -18,7 +18,7 @@ public:
     }
 
     virtual void initialize(const OpenMM::System& system, const CUDAForce& force) = 0;
-    virtual double execute(OpenMM::ContextImpl& context, bool includeForces) = 0;
+    virtual double execute(OpenMM::ContextImpl& context, bool includeForces, bool includeEnergy) = 0;
 };
 
 } // namespace CUDAForcePlugin

@@ -1,0 +1,5 @@
+#include "CUDAForceKernelSources.h"
+#include <string>
+
+using namespace std;
+using namespace CUDAForcePlugin;

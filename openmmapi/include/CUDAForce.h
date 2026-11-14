@@ -1,56 +1,53 @@
 #ifndef OPENMM_CUDAFORCE_FORCE_H_
 #define OPENMM_CUDAFORCE_FORCE_H_
 
+#include "CUDAKernelTypes.h"
 #include "internal/windowsExportCUDAForce.h"
 #include "openmm/Force.h"
 #include <string>
-#include <vector>
 
 namespace CUDAForcePlugin {
 
-class OPENMM_EXPORT_CUDAFORCE CUDAForceKernel {
-public:
-    CUDAForceKernel(const std::string& name,
-            int gridDimX, int gridDimY, int gridDimZ,
-            int blockDimX, int blockDimY, int blockDimZ,
-            int sharedMemBytes);
-
-    const std::string& getName() const;
-    int getGridDimX() const;
-    int getGridDimY() const;
-    int getGridDimZ() const;
-    int getBlockDimX() const;
-    int getBlockDimY() const;
-    int getBlockDimZ() const;
-    int getSharedMemBytes() const;
-
-private:
-    std::string name;
-    int gridDimX, gridDimY, gridDimZ;
-    int blockDimX, blockDimY, blockDimZ;
-    int sharedMemBytes;
-};
-
 class OPENMM_EXPORT_CUDAFORCE CUDAForce : public OpenMM::Force {
 public:
-    CUDAForce(const std::string& moduleSource,
-            const std::vector<CUDAForceKernel>& kernels, int numParticles);
+    CUDAForce(const std::string& kernelLibraryPath, const std::string& kernelEntryPoint,
+            CUDAInputLayout inputLayout, int numParticles);
 
-    const std::string& getModuleSource() const;
-    const std::vector<CUDAForceKernel>& getKernels() const;
+    const std::string& getKernelLibraryPath() const;
+    const std::string& getKernelEntryPoint() const;
+    CUDAInputLayout getInputLayout() const;
     int getNumParticles() const;
 
     void setUsesPeriodicBoundaryConditions(bool periodic);
     bool usesPeriodicBoundaryConditions() const;
 
+    void setOutputsForces(bool outputsForces);
+    bool getOutputsForces() const;
+
+    void setUseCudaGraphs(bool useCudaGraphs);
+    bool getUseCudaGraphs() const;
+
+    /**
+     * Select OpenMM's current internal particle order for both inputs and
+     * force accumulation.  This bypasses the compatibility position/force
+     * permutations; the external kernel must consume openmmPosq/atomIndex and
+     * accumulate into openmmForceBuffer directly.
+     */
+    void setUseOpenMMInternalOrder(bool useInternalOrder);
+    bool getUseOpenMMInternalOrder() const;
+
 protected:
     OpenMM::ForceImpl* createImpl() const override;
 
 private:
-    std::string moduleSource;
-    std::vector<CUDAForceKernel> kernels;
+    std::string kernelLibraryPath;
+    std::string kernelEntryPoint;
+    CUDAInputLayout inputLayout;
     int numParticles;
     bool usePeriodic;
+    bool outputsForces;
+    bool useCudaGraphs;
+    bool useOpenMMInternalOrder;
 };
 
 } // namespace CUDAForcePlugin

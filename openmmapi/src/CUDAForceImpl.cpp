@@ -14,16 +14,14 @@ void CUDAForceImpl::initialize(ContextImpl& context) {
     kernel.getAs<CalcCUDAForceKernel>().initialize(context.getSystem(), owner);
 }
 
-double CUDAForceImpl::calcForcesAndEnergy(ContextImpl& context, bool includeForces, bool /*includeEnergy*/, int groups) {
+double CUDAForceImpl::calcForcesAndEnergy(ContextImpl& context, bool includeForces, bool includeEnergy, int groups) {
     if ((groups&(1<<owner.getForceGroup())) != 0)
-        return kernel.getAs<CalcCUDAForceKernel>().execute(context, includeForces);
+        return kernel.getAs<CalcCUDAForceKernel>().execute(context, includeForces, includeEnergy);
     return 0.0;
 }
 
 vector<string> CUDAForceImpl::getKernelNames() {
-    vector<string> names;
-    names.push_back(CalcCUDAForceKernel::Name());
-    return names;
+    return {CalcCUDAForceKernel::Name()};
 }
 
 map<string, double> CUDAForceImpl::getDefaultParameters() {

@@ -1,7 +1,7 @@
 #include "CUDAForceProxy.h"
 #include "CUDAForce.h"
+#include "openmm/OpenMMException.h"
 #include "openmm/serialization/SerializationNode.h"
-#include <vector>
 
 using namespace CUDAForcePlugin;
 using namespace OpenMM;
@@ -11,43 +11,33 @@ CUDAForceProxy::CUDAForceProxy() : SerializationProxy("CUDAForce") {
 }
 
 void CUDAForceProxy::serialize(const void* object, SerializationNode& node) const {
+    node.setIntProperty("version", 2);
     const CUDAForce& force = *reinterpret_cast<const CUDAForce*>(object);
-    node.setStringProperty("moduleSource", force.getModuleSource());
+    node.setStringProperty("kernelLibraryPath", force.getKernelLibraryPath());
+    node.setStringProperty("kernelEntryPoint", force.getKernelEntryPoint());
+    node.setIntProperty("inputLayout", force.getInputLayout());
     node.setIntProperty("numParticles", force.getNumParticles());
     node.setIntProperty("forceGroup", force.getForceGroup());
     node.setBoolProperty("usesPeriodic", force.usesPeriodicBoundaryConditions());
-    SerializationNode& kernelsNode = node.createChildNode("Kernels");
-    for (const CUDAForceKernel& kernel : force.getKernels()) {
-        SerializationNode& kernelNode = kernelsNode.createChildNode("Kernel");
-        kernelNode.setStringProperty("name", kernel.getName());
-        kernelNode.setIntProperty("gridDimX", kernel.getGridDimX());
-        kernelNode.setIntProperty("gridDimY", kernel.getGridDimY());
-        kernelNode.setIntProperty("gridDimZ", kernel.getGridDimZ());
-        kernelNode.setIntProperty("blockDimX", kernel.getBlockDimX());
-        kernelNode.setIntProperty("blockDimY", kernel.getBlockDimY());
-        kernelNode.setIntProperty("blockDimZ", kernel.getBlockDimZ());
-        kernelNode.setIntProperty("sharedMemBytes", kernel.getSharedMemBytes());
-    }
+    node.setBoolProperty("outputsForces", force.getOutputsForces());
+    node.setBoolProperty("useCudaGraphs", force.getUseCudaGraphs());
+    node.setBoolProperty("useOpenMMInternalOrder", force.getUseOpenMMInternalOrder());
 }
 
 void* CUDAForceProxy::deserialize(const SerializationNode& node) const {
-    vector<CUDAForceKernel> kernels;
-    for (const SerializationNode& kernelNode : node.getChildNode("Kernels").getChildren()) {
-        kernels.push_back(CUDAForceKernel(
-                kernelNode.getStringProperty("name"),
-                kernelNode.getIntProperty("gridDimX"),
-                kernelNode.getIntProperty("gridDimY"),
-                kernelNode.getIntProperty("gridDimZ"),
-                kernelNode.getIntProperty("blockDimX"),
-                kernelNode.getIntProperty("blockDimY"),
-                kernelNode.getIntProperty("blockDimZ"),
-                kernelNode.getIntProperty("sharedMemBytes")));
-    }
-    CUDAForce* force = new CUDAForce(
-            node.getStringProperty("moduleSource"),
-            kernels,
-            node.getIntProperty("numParticles"));
+    int version = node.getIntProperty("version");
+    if (version < 1 || version > 2)
+        throw OpenMMException("CUDAForceProxy: Unsupported version number");
+    string kernelLibraryPath = node.getStringProperty("kernelLibraryPath");
+    string kernelEntryPoint = node.getStringProperty("kernelEntryPoint");
+    CUDAInputLayout inputLayout = static_cast<CUDAInputLayout>(node.getIntProperty("inputLayout"));
+    int numParticles = node.getIntProperty("numParticles");
+    CUDAForce* force = new CUDAForce(kernelLibraryPath, kernelEntryPoint, inputLayout, numParticles);
     force->setForceGroup(node.getIntProperty("forceGroup"));
     force->setUsesPeriodicBoundaryConditions(node.getBoolProperty("usesPeriodic"));
+    force->setOutputsForces(node.getBoolProperty("outputsForces"));
+    force->setUseCudaGraphs(node.getBoolProperty("useCudaGraphs", false));
+    force->setUseOpenMMInternalOrder(
+            node.getBoolProperty("useOpenMMInternalOrder", false));
     return force;
 }

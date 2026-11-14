@@ -1,11 +1,16 @@
 [project]
 name = "openmmcudaforce"
 version = "0.1.0"
-description = "OpenMM plugin for loading CUDA kernels via CUDAForce"
+description = "OpenMM CUDA shared-library force plugin (ABI v3)"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "openmm>=8.5.2",
+    "openmm[cuda12]>=8.5.2",
 ]
+
+[build-system]
+requires = ["setuptools>=61", "wheel", "swig>=4.4.1", "openmm[cuda12]>=8.5.2"]
+build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
