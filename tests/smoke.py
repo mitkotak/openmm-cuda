@@ -1,10 +1,8 @@
-"""Run from outside the checkout after installing the wheel; GPU 5 only."""
+"""Run from outside the checkout after installing the wheel, on one GPU (CUDA_VISIBLE_DEVICES)."""
 import os
 from pathlib import Path
 import subprocess
 import tempfile
-
-os.environ['CUDA_VISIBLE_DEVICES'] = '5'
 
 import numpy as np
 import openmm
@@ -14,7 +12,7 @@ import openmm_cuda
 
 def main():
     assert 'site-packages' in openmm_cuda.__file__, openmm_cuda.__file__
-    assert openmm_cuda.CUDAKernelAbiVersion == 3
+    assert openmm_cuda.CUDAKernelAbiVersion == 4
     openmm_cuda.load_cuda_plugin()
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
@@ -57,7 +55,7 @@ extern "C" int openmm_cuda_evaluate(const CUDAKernelArgs* args) {
                     np.testing.assert_allclose(forces.value_in_unit(unit.kilojoule_per_mole / unit.nanometer),
                                                -positions, rtol=1e-6, atol=1e-7)
                 del context, integrator
-        print('ABI v3, force execution, graphs, precision and serialization passed')
+        print('ABI v4, force execution, graphs, precision and serialization passed')
 
 
 if __name__ == '__main__':

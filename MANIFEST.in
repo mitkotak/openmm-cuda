@@ -1,5 +1,5 @@
 include CMakeLists.txt
-recursive-include openmmapi *.h *.cpp
+recursive-include openmmapi *.h *.cuh *.cpp
 recursive-include serialization *.h *.cpp
 recursive-include platforms *.h *.cpp *.cu *.in *.cmake CMakeLists.txt
 include python/openmm_cuda.i
