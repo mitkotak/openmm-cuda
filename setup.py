@@ -1,4 +1,4 @@
-"""Build and bundle the ABI v3 wrapper and native plugin libraries."""
+"""Build and bundle the ABI v4 wrapper and native plugin libraries."""
 from pathlib import Path
 import shutil
 import subprocess

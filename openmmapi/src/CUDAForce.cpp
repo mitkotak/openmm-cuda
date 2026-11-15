@@ -19,9 +19,19 @@ static void validateContract(const string& kernelEntryPoint, CUDAInputLayout inp
 
 CUDAForce::CUDAForce(const string& kernelLibraryPath, const string& kernelEntryPoint,
         CUDAInputLayout inputLayout, int numParticles) :
-        kernelLibraryPath(kernelLibraryPath), kernelEntryPoint(kernelEntryPoint),
+        kernelLibraryPath(kernelLibraryPath), kernelEntryPoint(kernelEntryPoint), builder(nullptr),
         inputLayout(inputLayout), numParticles(numParticles), usePeriodic(false),
         outputsForces(true), useCudaGraphs(false), useOpenMMInternalOrder(false) {
+    validateContract(kernelEntryPoint, inputLayout, numParticles);
+}
+
+CUDAForce::CUDAForce(CUDAKernelBuilder* builder, const string& kernelEntryPoint,
+        CUDAInputLayout inputLayout, int numParticles) :
+        kernelEntryPoint(kernelEntryPoint), builder(builder),
+        inputLayout(inputLayout), numParticles(numParticles), usePeriodic(false),
+        outputsForces(true), useCudaGraphs(false), useOpenMMInternalOrder(false) {
+    if (builder == nullptr)
+        throw OpenMMException("CUDAForce: builder must not be null");
     validateContract(kernelEntryPoint, inputLayout, numParticles);
 }
 
@@ -33,12 +43,24 @@ const string& CUDAForce::getKernelEntryPoint() const {
     return kernelEntryPoint;
 }
 
+CUDAKernelBuilder* CUDAForce::getKernelBuilder() const {
+    return builder;
+}
+
 CUDAInputLayout CUDAForce::getInputLayout() const {
     return inputLayout;
 }
 
 int CUDAForce::getNumParticles() const {
     return numParticles;
+}
+
+void CUDAForce::setParametersFile(const string& path) {
+    parametersFile = path;
+}
+
+const string& CUDAForce::getParametersFile() const {
+    return parametersFile;
 }
 
 ForceImpl* CUDAForce::createImpl() const {
@@ -75,4 +97,55 @@ void CUDAForce::setUseOpenMMInternalOrder(bool useInternalOrder) {
 
 bool CUDAForce::getUseOpenMMInternalOrder() const {
     return useOpenMMInternalOrder;
+}
+
+// Force::getImplInContext is non-const only.
+CalcCUDAForceKernel& CUDAForce::kernelIn(Context& context) const {
+    return dynamic_cast<CUDAForceImpl&>(const_cast<CUDAForce*>(this)->getImplInContext(context)).getKernel();
+}
+
+#define KERNEL kernelIn(context)
+
+string CUDAForce::getKernelLibraryPathInContext(Context& context) const {
+    return KERNEL.getLibraryPath();
+}
+
+vector<string> CUDAForce::getOutputNames(Context& context) const {
+    return KERNEL.getOutputNames();
+}
+
+string CUDAForce::getOutputUnits(Context& context, const string& name) const {
+    return KERNEL.getOutputUnits(name);
+}
+
+int CUDAForce::getOutputKind(Context& context, const string& name) const {
+    return KERNEL.getOutputKind(name);
+}
+
+vector<double> CUDAForce::getOutput(Context& context, const string& name) const {
+    return KERNEL.getOutput(name);
+}
+
+void CUDAForce::startCapture(Context& context, const string& name, int capacity) const {
+    KERNEL.startCapture(name, capacity);
+}
+
+void CUDAForce::stopCapture(Context& context, const string& name) const {
+    KERNEL.stopCapture(name);
+}
+
+vector<double> CUDAForce::drainCapture(Context& context, const string& name) const {
+    return KERNEL.drainCapture(name);
+}
+
+void CUDAForce::drainLatches(Context& context) const {
+    KERNEL.drainLatches();
+}
+
+vector<long long> CUDAForce::getScratchBytes(Context& context) const {
+    return KERNEL.getScratchBytes();
+}
+
+vector<long long> CUDAForce::getNeighborCapacities(Context& context) const {
+    return KERNEL.getNeighborCapacities();
 }
