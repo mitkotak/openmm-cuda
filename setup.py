@@ -38,8 +38,10 @@ class BuildPlugin(build_ext):
         shutil.copytree(ROOT / "openmmapi/include", package / "include", dirs_exist_ok=True)
         libraries = package / "lib"
         libraries.mkdir(exist_ok=True)
-        for name in ("libOpenMMCUDAForce.so", "libOpenMMCUDAForceCUDA.so"):
-            shutil.copy2(native / name, libraries / name)
+        shutil.copy2(native / "libOpenMMCUDAForce.so", libraries)
+        for name in ("libOpenMMCUDAForceCUDA.so", "libOpenMMCUDAForceHIP.so"):   # whichever were built
+            if (native / name).is_file():
+                shutil.copy2(native / name, libraries)
 
 
 setup(
